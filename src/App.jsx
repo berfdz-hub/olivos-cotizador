@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 
 const APP_PASSWORD = "olivos2026";
 
-// ─── CONSTANTES CÁLCULO 7.5 ───────────────────────────────────────
+// ─── CÁLCULO 7.5 — constantes originales ─────────────────────────
 const BASE_MENSUAL_C1 = 115000;
 const BASE_CASUAL_C1  = 7509;
 const MULT_CATEGORIA  = { primer_equipo: 1.0, sub_mayor: 0.75, sub_menor: 0.60 };
@@ -16,40 +16,29 @@ const PUBLICO = {
   c2: { con: { 1: 3000, 10: 2800, 18: 2500 }, sin: { 1: 2750, 10: 2450, 18: 2150 } },
 };
 
-// ─── CONSTANTES CÁLCULO F ─────────────────────────────────────────
+// ─── CÁLCULO F — constantes ───────────────────────────────────────
 const DEFAULT_COSTO_HORA = { c1: 23.06, c2: 9.91 };
-const DEFAULT_MTTO = 0.96;
+const DEFAULT_MTTO = 96;
 const DEFAULT_JUGADORES = { primer_equipo: 30, sub_mayor: 24, sub_menor: 24 };
+
+// ─── PALETA ───────────────────────────────────────────────────────
+const C = {
+  bg:      "#F5F6FA",
+  surface: "#FFFFFF",
+  border:  "#E4E7EF",
+  green:   "#1A6B3A",
+  greenL:  "#E8F5EE",
+  greenM:  "#C3E6D0",
+  text:    "#1A1F36",
+  sub:     "#6B7280",
+  muted:   "#9CA3AF",
+  accent:  "#0F4C81",
+  red:     "#DC2626",
+};
 
 function fmt(n) {
   return `$${Math.round(n).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
-function fmtDec(n) {
-  return `$${Number(n).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-// ─── PALETA ───────────────────────────────────────────────────────
-const C = {
-  bg:       "#F5F6FA",
-  surface:  "#FFFFFF",
-  border:   "#E4E7EF",
-  green:    "#1A6B3A",
-  greenL:   "#E8F5EE",
-  greenM:   "#C3E6D0",
-  text:     "#1A1F36",
-  sub:      "#6B7280",
-  muted:    "#9CA3AF",
-  accent:   "#0F4C81",
-  red:      "#DC2626",
-  row1:     "#F9FAFB",
-  row2:     "#FFFFFF",
-};
-
-const S = {
-  label: { fontSize: "11px", fontWeight: "600", color: C.sub, letterSpacing: "0.6px", textTransform: "uppercase", fontFamily: "system-ui, sans-serif", marginBottom: "8px", display: "block" },
-  input: { width: "100%", padding: "9px 12px", border: `1.5px solid ${C.border}`, borderRadius: "8px", fontSize: "14px", color: C.text, background: C.surface, fontFamily: "system-ui, sans-serif", outline: "none", boxSizing: "border-box" },
-  card: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: "12px", padding: "20px", marginBottom: "16px" },
-};
 
 // ─── UI ATOMS ─────────────────────────────────────────────────────
 function Chip({ label, active, onClick }) {
@@ -66,11 +55,11 @@ function Chip({ label, active, onClick }) {
   );
 }
 
-function SectionLabel({ n, text }) {
+function SecLabel({ n, text }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
-      <div style={{ width: "22px", height: "22px", borderRadius: "50%", background: C.greenL, color: C.green, fontSize: "11px", fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "system-ui, sans-serif", flexShrink: 0 }}>{n}</div>
-      <span style={{ fontSize: "12px", fontWeight: "600", color: C.sub, letterSpacing: "0.5px", textTransform: "uppercase", fontFamily: "system-ui, sans-serif" }}>{text}</span>
+      <div style={{ width: "22px", height: "22px", borderRadius: "50%", background: C.greenL, color: C.green, fontSize: "11px", fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "system-ui", flexShrink: 0 }}>{n}</div>
+      <span style={{ fontSize: "12px", fontWeight: "600", color: C.sub, letterSpacing: "0.5px", textTransform: "uppercase", fontFamily: "system-ui" }}>{text}</span>
     </div>
   );
 }
@@ -78,46 +67,45 @@ function SectionLabel({ n, text }) {
 function Sec({ n, title, children }) {
   return (
     <div style={{ marginBottom: "20px" }}>
-      <SectionLabel n={n} text={title} />
+      <SecLabel n={n} text={title} />
       <div style={{ display: "flex", flexWrap: "wrap", gap: "7px" }}>{children}</div>
     </div>
   );
 }
 
-function ResultRow({ label, value, highlight, indent, dim, separator }) {
+function DesgRow({ label, value, indent, bold }) {
   return (
-    <>
-      {separator && <div style={{ borderTop: `1.5px solid ${C.border}`, margin: "8px 0" }} />}
-      <div style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        padding: "8px 0", borderBottom: `1px solid ${C.row1}`,
-        paddingLeft: indent ? "16px" : "0",
-        background: highlight ? C.greenL : "transparent",
-        borderRadius: highlight ? "6px" : "0",
-        paddingRight: highlight ? "8px" : "0",
-        paddingLeft: highlight ? "8px" : indent ? "16px" : "0",
-        marginLeft: highlight ? "-8px" : "0",
-        marginRight: highlight ? "-8px" : "0",
-      }}>
-        <span style={{ fontSize: "13px", fontWeight: highlight ? "700" : "400", color: highlight ? C.green : dim ? C.muted : indent ? C.sub : C.text, fontFamily: "system-ui, sans-serif" }}>{label}</span>
-        <span style={{ fontSize: highlight ? "16px" : "13px", fontWeight: highlight ? "700" : "500", color: highlight ? C.green : dim ? C.muted : C.accent, fontFamily: "'DM Mono', monospace" }}>
-          {typeof value === "number" ? fmt(value) : value}
-        </span>
-      </div>
-    </>
+    <div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0", borderBottom: `1px solid ${C.border}`, paddingLeft: indent ? "12px" : "0" }}>
+      <span style={{ fontSize: "12px", color: indent ? C.muted : C.sub, fontFamily: "system-ui" }}>{label}</span>
+      <span style={{ fontSize: bold ? "13px" : "12px", fontWeight: bold ? "700" : "600", color: bold ? C.green : C.accent, fontFamily: "'DM Mono', monospace" }}>{typeof value === "number" ? fmt(value) : value}</span>
+    </div>
   );
 }
 
-function NumInput({ label, value, onChange, prefix, suffix, step, min }) {
+function NumStepper({ label, value, onChange, suffix, min = 1 }) {
+  return (
+    <div style={{ marginBottom: "20px" }}>
+      <SecLabel n="" text={label} />
+      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        <button onClick={() => onChange(Math.max(min, value - 1))} style={{ width: "36px", height: "36px", borderRadius: "8px", border: `1.5px solid ${C.border}`, background: C.surface, cursor: "pointer", fontSize: "20px", color: C.text, display: "flex", alignItems: "center", justifyContent: "center" }}>−</button>
+        <div style={{ fontSize: "24px", fontWeight: "700", color: C.text, minWidth: "44px", textAlign: "center", fontFamily: "'DM Mono', monospace" }}>{value}</div>
+        <button onClick={() => onChange(value + 1)} style={{ width: "36px", height: "36px", borderRadius: "8px", border: `1.5px solid ${C.border}`, background: C.surface, cursor: "pointer", fontSize: "20px", color: C.text, display: "flex", alignItems: "center", justifyContent: "center" }}>+</button>
+        {suffix && <span style={{ fontSize: "13px", color: C.sub, fontFamily: "system-ui" }}>{suffix}</span>}
+      </div>
+    </div>
+  );
+}
+
+function NumInput({ label, value, onChange, prefix, suffix, step = 1, min = 0, width = "100px" }) {
   return (
     <div>
-      <label style={S.label}>{label}</label>
-      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-        {prefix && <span style={{ fontSize: "13px", color: C.sub, fontFamily: "system-ui" }}>{prefix}</span>}
-        <input type="number" value={value} min={min ?? 0} step={step ?? 1}
+      <div style={{ fontSize: "11px", fontWeight: "600", color: C.sub, letterSpacing: "0.5px", textTransform: "uppercase", fontFamily: "system-ui", marginBottom: "6px" }}>{label}</div>
+      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+        {prefix && <span style={{ fontSize: "13px", color: C.sub }}>{prefix}</span>}
+        <input type="number" value={value} min={min} step={step}
           onChange={e => onChange(Number(e.target.value))}
-          style={{ ...S.input, width: "90px" }} />
-        {suffix && <span style={{ fontSize: "13px", color: C.sub, fontFamily: "system-ui" }}>{suffix}</span>}
+          style={{ width, padding: "9px 12px", border: `1.5px solid ${C.border}`, borderRadius: "8px", fontSize: "14px", color: C.text, background: C.surface, fontFamily: "system-ui", outline: "none", boxSizing: "border-box" }} />
+        {suffix && <span style={{ fontSize: "13px", color: C.sub }}>{suffix}</span>}
       </div>
     </div>
   );
@@ -132,11 +120,11 @@ function PasswordGate({ onUnlock }) {
     else { setErr(true); setVal(""); setTimeout(() => setErr(false), 1200); }
   }
   return (
-    <div style={{ minHeight: "100vh", background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "system-ui, sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: C.bg, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "system-ui" }}>
       <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;600&display=swap');`}</style>
       <div style={{ width: "320px", textAlign: "center" }}>
         <div style={{ width: "56px", height: "56px", borderRadius: "16px", background: C.green, margin: "0 auto 20px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <span style={{ color: "#fff", fontSize: "24px" }}>🏟️</span>
+          <span style={{ fontSize: "26px" }}>🏟️</span>
         </div>
         <div style={{ fontSize: "22px", fontWeight: "700", color: C.text, marginBottom: "4px" }}>Olivos MX</div>
         <div style={{ fontSize: "13px", color: C.sub, marginBottom: "32px" }}>Cotizador interno</div>
@@ -144,9 +132,9 @@ function PasswordGate({ onUnlock }) {
           onChange={e => setVal(e.target.value)}
           onKeyDown={e => e.key === "Enter" && tryUnlock()}
           placeholder="Contraseña"
-          style={{ ...S.input, marginBottom: "12px", textAlign: "center", border: `1.5px solid ${err ? C.red : C.border}`, fontSize: "16px" }}
+          style={{ width: "100%", padding: "14px 16px", background: C.surface, border: `1.5px solid ${err ? C.red : C.border}`, borderRadius: "8px", color: C.text, fontSize: "16px", fontFamily: "system-ui", outline: "none", marginBottom: "12px", boxSizing: "border-box", textAlign: "center", transition: "border-color 0.2s" }}
         />
-        <button onClick={tryUnlock} style={{ width: "100%", padding: "12px", background: C.green, border: "none", borderRadius: "8px", color: "#fff", fontSize: "15px", fontWeight: "600", cursor: "pointer" }}>
+        <button onClick={tryUnlock} style={{ width: "100%", padding: "13px", background: C.green, border: "none", borderRadius: "8px", color: "#fff", fontSize: "15px", fontWeight: "600", cursor: "pointer", fontFamily: "system-ui" }}>
           Entrar
         </button>
         {err && <div style={{ color: C.red, fontSize: "12px", marginTop: "10px" }}>Contraseña incorrecta</div>}
@@ -163,36 +151,32 @@ export default function App() {
   return <Cotizador />;
 }
 
-// ─── COTIZADOR ────────────────────────────────────────────────────
 function Cotizador() {
-  const [modo, setModo] = useState("75"); // "75" | "F"
-
+  const [modo, setModo] = useState("75");
   return (
-    <div style={{ minHeight: "100vh", background: C.bg, fontFamily: "system-ui, sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: C.bg, fontFamily: "system-ui" }}>
       <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;600&display=swap'); * { box-sizing: border-box; margin: 0; padding: 0; } ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: ${C.border}; border-radius: 4px; }`}</style>
 
       {/* Header */}
-      <div style={{ background: C.surface, borderBottom: `1px solid ${C.border}`, padding: "16px 28px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <div style={{ background: C.surface, borderBottom: `1px solid ${C.border}`, padding: "14px 28px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: C.green, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span style={{ color: "#fff", fontSize: "18px" }}>🏟️</span>
+            <span style={{ fontSize: "18px" }}>🏟️</span>
           </div>
           <div>
             <div style={{ fontSize: "16px", fontWeight: "700", color: C.text }}>Olivos MX</div>
             <div style={{ fontSize: "11px", color: C.sub }}>Cotizador de canchas</div>
           </div>
         </div>
-
-        {/* Mode toggle */}
         <div style={{ display: "flex", background: C.bg, borderRadius: "10px", padding: "4px", gap: "4px", border: `1px solid ${C.border}` }}>
           {[["75", "Cálculo 7.5"], ["F", "Cálculo F"]].map(([m, label]) => (
             <button key={m} onClick={() => setModo(m)} style={{
-              padding: "8px 18px", borderRadius: "7px", border: "none", cursor: "pointer",
+              padding: "8px 20px", borderRadius: "7px", border: "none", cursor: "pointer",
               background: modo === m ? C.surface : "transparent",
               color: modo === m ? C.green : C.sub,
               fontSize: "13px", fontWeight: modo === m ? "700" : "400",
               boxShadow: modo === m ? "0 1px 4px rgba(0,0,0,0.08)" : "none",
-              transition: "all 0.15s",
+              transition: "all 0.15s", fontFamily: "system-ui",
             }}>{label}</button>
           ))}
         </div>
@@ -203,7 +187,7 @@ function Cotizador() {
   );
 }
 
-// ─── MODO 7.5 ─────────────────────────────────────────────────────
+// ─── MODO 7.5 — idéntico al app anterior ─────────────────────────
 function Modo75() {
   const [tipo,       setTipo]       = useState("institucional");
   const [modalidad,  setModalidad]  = useState("casual");
@@ -223,7 +207,7 @@ function Modo75() {
 
   function calcular() {
     const desglose = [];
-    const cKey   = cancha === "ambas" ? "c1" : cancha;
+    const cKey  = cancha === "ambas" ? "c1" : cancha;
     const mulCat = MULT_CATEGORIA[categoria];
     const mulGen = MULT_GENERO[genero];
     const mulCan = MULT_CANCHA[cancha];
@@ -270,7 +254,7 @@ function Modo75() {
       unitario = Math.round(base);
     }
 
-    const totalBase = unitario * sesiones;
+    const totalBase = modalidad === "mensual" ? unitario * sesiones : unitario * sesiones;
     const iva    = Math.round(totalBase * 0.16);
     const total  = totalBase + iva;
     const retIva = Math.round(totalBase * 0.106667);
@@ -284,10 +268,9 @@ function Modo75() {
   const isPartido = tipoSesion === "partido";
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", minHeight: "calc(100vh - 69px)" }}>
-      {/* LEFT */}
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", minHeight: "calc(100vh - 65px)" }}>
       <div style={{ padding: "24px 28px", overflowY: "auto" }}>
-        <div style={{ maxWidth: "600px" }}>
+        <div style={{ maxWidth: "560px" }}>
 
           <Sec n="1" title="Tipo de cliente">
             <Chip label="Público general" active={tipo === "publico"} onClick={() => { setTipo("publico"); setModalidad("casual"); }} />
@@ -296,8 +279,8 @@ function Modo75() {
 
           {!isPublico && (
             <Sec n="2" title="Modalidad">
-              <Chip label="Casual por sesión"      active={modalidad === "casual"}  onClick={() => setModalidad("casual")} />
-              <Chip label="Contrato mensual L-V"   active={modalidad === "mensual"} onClick={() => setModalidad("mensual")} />
+              <Chip label="Casual por sesión"    active={modalidad === "casual"}  onClick={() => setModalidad("casual")} />
+              <Chip label="Contrato mensual L-V" active={modalidad === "mensual"} onClick={() => setModalidad("mensual")} />
             </Sec>
           )}
 
@@ -340,7 +323,7 @@ function Modo75() {
 
           {isPartido && (
             <div style={{ padding: "10px 14px", background: C.greenL, border: `1px solid ${C.greenM}`, borderRadius: "8px", fontSize: "12px", color: C.green, fontWeight: "500", marginBottom: "20px" }}>
-              Partido incluye vestidor local + visitante + árbitros (obligatorio)
+              Partido incluye vestidor local + visitante + árbitros — obligatorio
             </div>
           )}
 
@@ -352,81 +335,83 @@ function Modo75() {
             </Sec>
           )}
 
-          {/* Número de sesiones */}
-          {!isMensual && (
-            <div style={{ marginBottom: "20px" }}>
-              <SectionLabel n={isPublico ? "6" : "9"} text={isPartido ? "Número de partidos" : "Número de sesiones"} />
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <button onClick={() => setSesiones(s => Math.max(1, s - 1))} style={{ width: "36px", height: "36px", borderRadius: "8px", border: `1.5px solid ${C.border}`, background: C.surface, cursor: "pointer", fontSize: "18px", color: C.text, display: "flex", alignItems: "center", justifyContent: "center" }}>−</button>
-                <div style={{ fontSize: "22px", fontWeight: "700", color: C.text, minWidth: "40px", textAlign: "center" }}>{sesiones}</div>
-                <button onClick={() => setSesiones(s => s + 1)} style={{ width: "36px", height: "36px", borderRadius: "8px", border: `1.5px solid ${C.border}`, background: C.surface, cursor: "pointer", fontSize: "18px", color: C.text, display: "flex", alignItems: "center", justifyContent: "center" }}>+</button>
-                <span style={{ fontSize: "13px", color: C.sub }}>{isPartido ? "partido(s)" : "sesión(es)"}</span>
-              </div>
-            </div>
-          )}
+          {!isMensual
+            ? <NumStepper label={isPartido ? "Número de partidos" : "Número de sesiones"} value={sesiones} onChange={setSesiones} suffix={isPartido ? "partido(s)" : "sesión(es)"} />
+            : <NumStepper label="Número de meses" value={sesiones} onChange={setSesiones} suffix="mes(es)" />
+          }
 
         </div>
       </div>
-
-      {/* RIGHT */}
-      <ResultPanel resultado={resultado} modo="75" sesiones={sesiones} isMensual={isMensual} />
+      <PanelFiscal resultado={resultado} titulo="Cálculo 7.5 — Multiplicadores" desglose={resultado?.desglose} sesiones={sesiones} labelSesion={isMensual ? "mes(es)" : isPartido ? "partido(s)" : "sesión(es)"} />
     </div>
   );
 }
 
-// ─── MODO F ───────────────────────────────────────────────────────
+// ─── MODO F — Horas Hombre ────────────────────────────────────────
 function ModoF() {
-  const [cancha,      setCancha]      = useState("c1");
-  const [categoria,   setCategoria]   = useState("sub_mayor");
-  const [diasSem,     setDiasSem]     = useState(5);
-  const [hInicio,     setHInicio]     = useState("06:30");
-  const [hFin,        setHFin]        = useState("09:30");
-  const [semMes,      setSemMes]      = useState(4);
-  const [jugadores,   setJugadores]   = useState(24);
-  const [costoHora,   setCostoHora]   = useState(DEFAULT_COSTO_HORA.c1);
-  const [mtto,        setMtto]        = useState(DEFAULT_MTTO * 100);
-  const [sesiones,    setSesiones]    = useState(1);
-  const [resultado,   setResultado]   = useState(null);
+  const [cancha,    setCancha]    = useState("c1");
+  const [categoria, setCategoria] = useState("sub_mayor");
+  const [hInicio,   setHInicio]   = useState("06:30");
+  const [hFin,      setHFin]      = useState("09:30");
+  const [diasSem,   setDiasSem]   = useState(5);
+  const [semMes,    setSemMes]    = useState(4);
+  const [jugadores, setJugadores] = useState(24);
+  const [costoHr,   setCostoHr]   = useState(DEFAULT_COSTO_HORA.c1);
+  const [mtto,      setMtto]      = useState(DEFAULT_MTTO);
+  const [meses,     setMeses]     = useState(1);
+  const [resultado, setResultado] = useState(null);
 
-  // Cambiar costo/hora default al cambiar cancha
   useEffect(() => {
-    setCostoHora(cancha === "c2" ? DEFAULT_COSTO_HORA.c2 : DEFAULT_COSTO_HORA.c1);
+    setCostoHr(cancha === "c2" ? DEFAULT_COSTO_HORA.c2 : DEFAULT_COSTO_HORA.c1);
+  }, [cancha]);
+
+  useEffect(() => {
     setJugadores(DEFAULT_JUGADORES[categoria]);
-  }, [cancha, categoria]);
+  }, [categoria]);
 
-  useEffect(() => { calcular(); }, [cancha, diasSem, hInicio, hFin, semMes, jugadores, costoHora, mtto, sesiones]);
+  useEffect(() => { calcular(); }, [cancha, hInicio, hFin, diasSem, semMes, jugadores, costoHr, mtto, meses]);
 
-  function hrsFromRange(ini, fin) {
+  function hrsRange(ini, fin) {
     const [h1, m1] = ini.split(":").map(Number);
     const [h2, m2] = fin.split(":").map(Number);
-    return ((h2 * 60 + m2) - (h1 * 60 + m1)) / 60;
+    return Math.max(0, ((h2 * 60 + m2) - (h1 * 60 + m1)) / 60);
   }
 
   function calcular() {
-    const hrs     = hrsFromRange(hInicio, hFin);
-    const hrsSem  = hrs * diasSem;
-    const hrsMes  = hrsSem * semMes;
-    const hhTot   = jugadores * hrsMes;
-    const importe = hhTot * costoHora;
-    const mttoAmt = importe * (mtto / 100);
+    const hrs      = hrsRange(hInicio, hFin);
+    const hrsMes   = hrs * diasSem * semMes;
+    const hhTot    = jugadores * hrsMes;
+    const importe  = hhTot * costoHr;
+    const mttoAmt  = importe * (mtto / 100);
     const totalMes = importe + mttoAmt;
-    const rentaJuego = totalMes / (diasSem * semMes);
+    const rentaSes = diasSem * semMes > 0 ? totalMes / (diasSem * semMes) : 0;
 
-    const baseTotal = totalMes * sesiones;
-    const iva    = Math.round(baseTotal * 0.16);
-    const total  = Math.round(baseTotal) + iva;
-    const retIva = Math.round(baseTotal * 0.106667);
-    const retIsr = Math.round(baseTotal * 0.10);
+    const base   = totalMes * meses;
+    const iva    = Math.round(base * 0.16);
+    const total  = Math.round(base) + iva;
+    const retIva = Math.round(base * 0.106667);
+    const retIsr = Math.round(base * 0.10);
     const neto   = total - retIva - retIsr;
 
-    setResultado({ hrs, hrsSem, hrsMes, hhTot, importe, mttoAmt, totalMes, rentaJuego, sesiones, baseTotal: Math.round(baseTotal), iva, total, retIva, retIsr, neto });
+    setResultado({ hrs, hrsMes, hhTot, importe, mttoAmt, totalMes, rentaSes, meses, base: Math.round(base), iva, total, retIva, retIsr, neto });
   }
 
+  const r = resultado;
+
+  const desgloseHH = r ? [
+    { label: "Hrs / sesión",          value: `${r.hrs.toFixed(1)} hrs` },
+    { label: `× ${diasSem} días/sem × ${semMes} sem/mes`, value: `${r.hrsMes.toFixed(1)} hrs/mes` },
+    { label: `× ${jugadores} jugadores`, value: `${Math.round(r.hhTot).toLocaleString("es-MX")} HH` },
+    { label: `× $${costoHr}/hr`,      value: r.importe, isMoney: true },
+    { label: `+ MTTO+ADM ${mtto}%`,   value: r.mttoAmt, isMoney: true, indent: true },
+    { label: "Total / mes sin IVA",   value: r.totalMes, isMoney: true, bold: true },
+    { label: "Renta por sesión",      value: r.rentaSes, isMoney: true, muted: true },
+  ] : [];
+
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", minHeight: "calc(100vh - 69px)" }}>
-      {/* LEFT */}
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", minHeight: "calc(100vh - 65px)" }}>
       <div style={{ padding: "24px 28px", overflowY: "auto" }}>
-        <div style={{ maxWidth: "600px" }}>
+        <div style={{ maxWidth: "560px" }}>
 
           <Sec n="1" title="Cancha">
             <Chip label="Cancha 1" active={cancha === "c1"} onClick={() => setCancha("c1")} />
@@ -441,164 +426,128 @@ function ModoF() {
 
           {/* Horario */}
           <div style={{ marginBottom: "20px" }}>
-            <SectionLabel n="3" text="Horario de uso" />
-            <div style={{ display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" }}>
+            <SecLabel n="3" text="Horario de uso" />
+            <div style={{ display: "flex", gap: "16px", alignItems: "flex-end", flexWrap: "wrap" }}>
               <div>
-                <label style={S.label}>Entrada</label>
-                <input type="time" value={hInicio} onChange={e => setHInicio(e.target.value)} style={{ ...S.input, width: "120px" }} />
+                <div style={{ fontSize: "11px", fontWeight: "600", color: C.sub, marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.5px" }}>Entrada</div>
+                <input type="time" value={hInicio} onChange={e => setHInicio(e.target.value)}
+                  style={{ padding: "9px 12px", border: `1.5px solid ${C.border}`, borderRadius: "8px", fontSize: "14px", color: C.text, background: C.surface, outline: "none", fontFamily: "system-ui" }} />
               </div>
-              <div style={{ paddingTop: "20px", color: C.sub }}>→</div>
+              <div style={{ paddingBottom: "10px", color: C.sub, fontSize: "18px" }}>→</div>
               <div>
-                <label style={S.label}>Salida</label>
-                <input type="time" value={hFin} onChange={e => setHFin(e.target.value)} style={{ ...S.input, width: "120px" }} />
+                <div style={{ fontSize: "11px", fontWeight: "600", color: C.sub, marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.5px" }}>Salida</div>
+                <input type="time" value={hFin} onChange={e => setHFin(e.target.value)}
+                  style={{ padding: "9px 12px", border: `1.5px solid ${C.border}`, borderRadius: "8px", fontSize: "14px", color: C.text, background: C.surface, outline: "none", fontFamily: "system-ui" }} />
               </div>
-              <div style={{ paddingTop: "20px" }}>
-                <div style={{ fontSize: "22px", fontWeight: "700", color: C.green }}>
-                  {hrsFromRange(hInicio, hFin).toFixed(1)} hrs
+              <div style={{ paddingBottom: "6px" }}>
+                <div style={{ fontSize: "28px", fontWeight: "700", color: C.green, fontFamily: "'DM Mono', monospace" }}>
+                  {r ? r.hrs.toFixed(1) : "0.0"}
                 </div>
-                <div style={{ fontSize: "11px", color: C.sub }}>por sesión</div>
+                <div style={{ fontSize: "11px", color: C.sub }}>hrs / sesión</div>
               </div>
             </div>
           </div>
 
-          {/* Días y semanas */}
+          {/* Frecuencia + Jugadores */}
           <div style={{ marginBottom: "20px" }}>
-            <SectionLabel n="4" text="Frecuencia" />
-            <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
-              <NumInput label="Días / semana" value={diasSem} min={1} max={7} onChange={setDiasSem} />
-              <NumInput label="Semanas / mes" value={semMes}  min={1} max={6} onChange={setSemMes} />
-              <NumInput label="Jugadores"     value={jugadores} min={1}       onChange={setJugadores} />
+            <SecLabel n="4" text="Frecuencia y jugadores" />
+            <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
+              <NumInput label="Días / semana" value={diasSem} min={1} onChange={setDiasSem} />
+              <NumInput label="Semanas / mes" value={semMes}  min={1} onChange={setSemMes} />
+              <NumInput label="Jugadores"     value={jugadores} min={1} onChange={setJugadores} />
             </div>
           </div>
 
           {/* Parámetros financieros */}
           <div style={{ marginBottom: "20px" }}>
-            <SectionLabel n="5" text="Parámetros financieros" />
-            <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
-              <NumInput label="Costo / hora" value={costoHora} step={0.01} min={0} onChange={setCostoHora} prefix="$" />
-              <NumInput label="MTTO + ADM %" value={mtto}      step={1}    min={0} onChange={setMtto}      suffix="%" />
+            <SecLabel n="5" text="Parámetros financieros" />
+            <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
+              <NumInput label="Costo / hora" value={costoHr} step={0.01} min={0} onChange={setCostoHr} prefix="$" />
+              <NumInput label="MTTO + ADM"   value={mtto}    step={1}    min={0} onChange={setMtto}    suffix="%" />
             </div>
             <div style={{ marginTop: "8px", fontSize: "11px", color: C.muted }}>
-              Predeterminado: C1 = $23.06/hr · C2 = $9.91/hr · MTTO = 96%
+              Default: C1 = $23.06/hr · C2 = $9.91/hr · MTTO = 96%
             </div>
           </div>
 
-          {/* Número de meses */}
-          <div style={{ marginBottom: "20px" }}>
-            <SectionLabel n="6" text="Número de meses" />
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <button onClick={() => setSesiones(s => Math.max(1, s - 1))} style={{ width: "36px", height: "36px", borderRadius: "8px", border: `1.5px solid ${C.border}`, background: C.surface, cursor: "pointer", fontSize: "18px", color: C.text }}>−</button>
-              <div style={{ fontSize: "22px", fontWeight: "700", color: C.text, minWidth: "40px", textAlign: "center" }}>{sesiones}</div>
-              <button onClick={() => setSesiones(s => s + 1)} style={{ width: "36px", height: "36px", borderRadius: "8px", border: `1.5px solid ${C.border}`, background: C.surface, cursor: "pointer", fontSize: "18px", color: C.text }}>+</button>
-              <span style={{ fontSize: "13px", color: C.sub }}>mes(es)</span>
-            </div>
-          </div>
+          <NumStepper label="Número de meses" value={meses} onChange={setMeses} suffix="mes(es)" />
 
         </div>
       </div>
 
-      {/* RIGHT */}
-      <ResultPanel resultado={resultado} modo="F" sesiones={sesiones} />
+      <PanelFiscal resultado={resultado} titulo="Cálculo F — Horas Hombre" desgloseHH={desgloseHH} sesiones={meses} labelSesion="mes(es)" />
     </div>
   );
 }
 
-// ─── PANEL RESULTADO ─────────────────────────────────────────────
-function ResultPanel({ resultado, modo, sesiones, isMensual }) {
-  if (!resultado) return null;
+// ─── PANEL FISCAL (compartido) ────────────────────────────────────
+function PanelFiscal({ resultado, titulo, desglose, desgloseHH, sesiones, labelSesion }) {
   const r = resultado;
+  if (!r) return <div style={{ background: C.surface, borderLeft: `1px solid ${C.border}` }} />;
 
   return (
-    <div style={{ background: C.surface, borderLeft: `1px solid ${C.border}`, padding: "24px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "0" }}>
-
-      <div style={{ fontSize: "11px", fontWeight: "600", color: C.sub, letterSpacing: "0.6px", textTransform: "uppercase", marginBottom: "16px" }}>
-        {modo === "F" ? "Cálculo F — Horas Hombre" : "Cálculo 7.5 — Multiplicadores"}
+    <div style={{ background: C.surface, borderLeft: `1px solid ${C.border}`, padding: "24px", overflowY: "auto" }}>
+      <div style={{ fontSize: "11px", fontWeight: "600", color: C.sub, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: "16px", fontFamily: "system-ui" }}>
+        {titulo}
       </div>
 
-      {/* Cálculo F — desglose HH */}
-      {modo === "F" && r.hrs !== undefined && (
-        <div style={{ background: C.bg, borderRadius: "10px", padding: "14px", marginBottom: "16px" }}>
-          <div style={{ fontSize: "11px", fontWeight: "600", color: C.sub, marginBottom: "10px", letterSpacing: "0.4px" }}>DESGLOSE HORAS HOMBRE</div>
-          {[
-            ["Hrs / sesión",    `${r.hrs.toFixed(1)} hrs`],
-            ["Días / semana",   `× ${Math.round(r.hrsSem / r.hrs)}`],
-            ["Semanas / mes",   `= ${r.hrsSem.toFixed(1)} hrs/sem`],
-            ["Hrs / mes",       `${r.hrsMes.toFixed(1)} hrs`],
-            ["Jugadores",       `× ${Math.round(r.hhTot / r.hrsMes)}`],
-            ["Total HH / mes",  `${Math.round(r.hhTot).toLocaleString("es-MX")} HH`],
-          ].map(([l, v]) => (
-            <div key={l} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0", borderBottom: `1px solid ${C.border}` }}>
-              <span style={{ fontSize: "12px", color: C.sub }}>{l}</span>
-              <span style={{ fontSize: "12px", fontWeight: "600", color: C.text, fontFamily: "'DM Mono', monospace" }}>{v}</span>
-            </div>
+      {/* Desglose multiplicadores (7.5) */}
+      {desglose && (
+        <div style={{ background: C.bg, borderRadius: "10px", padding: "14px", marginBottom: "14px" }}>
+          <div style={{ fontSize: "10px", fontWeight: "600", color: C.muted, letterSpacing: "0.5px", marginBottom: "8px" }}>MULTIPLICADORES</div>
+          {desglose.map((item, i) => (
+            <DesgRow key={i} label={item.label} value={item.value} indent={item.indent} />
           ))}
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0" }}>
-            <span style={{ fontSize: "12px", color: C.sub }}>Importe (HH × costo/hr)</span>
-            <span style={{ fontSize: "13px", fontWeight: "700", color: C.accent, fontFamily: "'DM Mono', monospace" }}>{fmt(r.importe)}</span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}>
-            <span style={{ fontSize: "12px", color: C.sub }}>MTTO + ADM ({Math.round(r.mttoAmt / r.importe * 100)}%)</span>
-            <span style={{ fontSize: "12px", fontWeight: "600", color: C.text, fontFamily: "'DM Mono', monospace" }}>{fmt(r.mttoAmt)}</span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0", borderTop: `1.5px solid ${C.border}`, marginTop: "4px" }}>
-            <span style={{ fontSize: "12px", fontWeight: "700", color: C.text }}>Total / mes sin IVA</span>
-            <span style={{ fontSize: "14px", fontWeight: "700", color: C.green, fontFamily: "'DM Mono', monospace" }}>{fmt(r.totalMes)}</span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}>
-            <span style={{ fontSize: "11px", color: C.muted }}>Renta por sesión</span>
-            <span style={{ fontSize: "12px", color: C.muted, fontFamily: "'DM Mono', monospace" }}>{fmt(r.rentaJuego)}</span>
+          <div style={{ borderTop: `1.5px solid ${C.border}`, marginTop: "8px", paddingTop: "8px", display: "flex", justifyContent: "space-between" }}>
+            <span style={{ fontSize: "12px", fontWeight: "700", color: C.text, fontFamily: "system-ui" }}>Precio unitario</span>
+            <span style={{ fontSize: "14px", fontWeight: "700", color: C.green, fontFamily: "'DM Mono', monospace" }}>{fmt(r.unitario)}</span>
           </div>
         </div>
       )}
 
-      {/* Cálculo 7.5 — desglose multiplicadores */}
-      {modo === "75" && r.desglose && (
-        <div style={{ background: C.bg, borderRadius: "10px", padding: "14px", marginBottom: "16px" }}>
-          <div style={{ fontSize: "11px", fontWeight: "600", color: C.sub, marginBottom: "10px", letterSpacing: "0.4px" }}>DESGLOSE MULTIPLICADORES</div>
-          {r.desglose.map((item, i) => (
+      {/* Desglose HH (F) */}
+      {desgloseHH && desgloseHH.length > 0 && (
+        <div style={{ background: C.bg, borderRadius: "10px", padding: "14px", marginBottom: "14px" }}>
+          <div style={{ fontSize: "10px", fontWeight: "600", color: C.muted, letterSpacing: "0.5px", marginBottom: "8px" }}>HORAS HOMBRE</div>
+          {desgloseHH.map((item, i) => (
             <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0", borderBottom: `1px solid ${C.border}`, paddingLeft: item.indent ? "12px" : "0" }}>
-              <span style={{ fontSize: "12px", color: item.indent ? C.muted : C.sub }}>{item.label}</span>
-              <span style={{ fontSize: "12px", fontWeight: "600", color: C.accent, fontFamily: "'DM Mono', monospace" }}>{fmt(item.value)}</span>
+              <span style={{ fontSize: "12px", color: item.muted ? C.muted : item.indent ? C.muted : C.sub, fontFamily: "system-ui" }}>{item.label}</span>
+              <span style={{ fontSize: item.bold ? "13px" : "12px", fontWeight: item.bold ? "700" : "600", color: item.muted ? C.muted : item.bold ? C.green : C.accent, fontFamily: "'DM Mono', monospace" }}>
+                {item.isMoney ? fmt(item.value) : item.value}
+              </span>
             </div>
           ))}
-          {r.unitario && (
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0" }}>
-              <span style={{ fontSize: "12px", fontWeight: "700", color: C.text }}>Precio unitario</span>
-              <span style={{ fontSize: "14px", fontWeight: "700", color: C.green, fontFamily: "'DM Mono', monospace" }}>{fmt(r.unitario)}</span>
-            </div>
-          )}
         </div>
       )}
 
-      {/* Sesiones */}
+      {/* Multiplicador de sesiones */}
       {sesiones > 1 && (
-        <div style={{ background: C.bg, borderRadius: "8px", padding: "10px 14px", marginBottom: "12px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontSize: "12px", color: C.sub }}>× {sesiones} {modo === "F" ? "mes(es)" : "sesión(es)"}</span>
-          <span style={{ fontSize: "14px", fontWeight: "700", color: C.accent, fontFamily: "'DM Mono', monospace" }}>{fmt(r.baseTotal ?? r.totalMes * sesiones)}</span>
+        <div style={{ background: C.greenL, borderRadius: "8px", padding: "10px 14px", marginBottom: "14px", display: "flex", justifyContent: "space-between", alignItems: "center", border: `1px solid ${C.greenM}` }}>
+          <span style={{ fontSize: "12px", color: C.green, fontFamily: "system-ui" }}>× {sesiones} {labelSesion}</span>
+          <span style={{ fontSize: "15px", fontWeight: "700", color: C.green, fontFamily: "'DM Mono', monospace" }}>{fmt(r.base ?? r.totalBase)}</span>
         </div>
       )}
 
       {/* Fiscal */}
       <div style={{ background: C.bg, borderRadius: "10px", padding: "14px" }}>
-        <div style={{ fontSize: "11px", fontWeight: "600", color: C.sub, marginBottom: "10px", letterSpacing: "0.4px" }}>ESTRUCTURA FISCAL</div>
+        <div style={{ fontSize: "10px", fontWeight: "600", color: C.muted, letterSpacing: "0.5px", marginBottom: "8px" }}>FISCAL</div>
         {[
-          ["Subtotal sin IVA",    r.baseTotal ?? r.totalMes, false, false],
-          ["IVA 16%",             r.iva,                     false, true],
-          ["Total factura",       r.total,                   false, false],
-          ["− Ret. IVA 10.67%",   fmt(r.retIva),             false, true, true],
-          ["− Ret. ISR 10%",      fmt(r.retIsr),             false, true, true],
-        ].map(([l, v, h, indent, dim]) => (
+          ["Subtotal sin IVA", r.base ?? r.totalBase, false, false],
+          ["IVA 16%",          r.iva,                 false, true],
+          ["Total factura",    r.total,               false, false],
+          ["− Ret. IVA 10.67%", fmt(r.retIva),        true,  true],
+          ["− Ret. ISR 10%",    fmt(r.retIsr),        true,  true],
+        ].map(([l, v, dim, indent]) => (
           <div key={l} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: `1px solid ${C.border}`, paddingLeft: indent ? "12px" : "0" }}>
-            <span style={{ fontSize: "12px", color: dim ? C.muted : C.sub }}>{l}</span>
+            <span style={{ fontSize: "12px", color: dim ? C.muted : C.sub, fontFamily: "system-ui" }}>{l}</span>
             <span style={{ fontSize: "12px", fontWeight: "600", color: dim ? C.muted : C.accent, fontFamily: "'DM Mono', monospace" }}>{typeof v === "number" ? fmt(v) : v}</span>
           </div>
         ))}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 8px", background: C.greenL, borderRadius: "8px", marginTop: "8px" }}>
-          <span style={{ fontSize: "14px", fontWeight: "700", color: C.green }}>PAGO NETO</span>
-          <span style={{ fontSize: "20px", fontWeight: "700", color: C.green, fontFamily: "'DM Mono', monospace" }}>{fmt(r.neto)}</span>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 10px", background: C.greenL, borderRadius: "8px", marginTop: "10px", border: `1px solid ${C.greenM}` }}>
+          <span style={{ fontSize: "14px", fontWeight: "700", color: C.green, fontFamily: "system-ui" }}>PAGO NETO</span>
+          <span style={{ fontSize: "22px", fontWeight: "700", color: C.green, fontFamily: "'DM Mono', monospace" }}>{fmt(r.neto)}</span>
         </div>
       </div>
-
     </div>
   );
 }
